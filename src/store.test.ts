@@ -1,6 +1,6 @@
 // Store tests: the mutation API against the reactive store, without opening an
-// app. Storage is left to the screens/App tests; load() and flush() are not
-// exercised here because the test host has no app storage.
+// app. Storage is left to the screens/App tests; load() and flush() are only
+// checked for not throwing when the test host has no app storage.
 
 import { beforeEach, describe, expect, test } from "nsh/test";
 import {

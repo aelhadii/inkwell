@@ -1,10 +1,12 @@
 // The note editor: a title line and a growing body, saved as you type. The
-// header holds pin and delete; the footer shows when it was last edited and the
-// colour picker. An empty note is discarded when the page is left.
-import { Keyboard, Scroll, Text, View, cleanup, computed, effect, signal, untracked } from "nsh";
+// header holds Done, pin and delete; the footer shows when it was last edited
+// and the colour picker. An empty note is discarded when the page is left.
+import { Image, Keyboard, Scroll, Text, View, cleanup, computed, effect, signal, untracked } from "nsh";
 import type { InputRef } from "nsh";
 import { Input, NavPage } from "nsh/base";
-import { Haptics } from "nsh/mobile";
+import PinIcon from "../../assets/icons/pin.svg";
+import TrashIcon from "../../assets/icons/trash.svg";
+import { noteDeleted, noteSaved, selection } from "../haptics";
 import { isEmptyNote, noteTitle, relativeTime } from "../model";
 import { nav } from "../nav";
 import { flush, getNote, removeNote, setColor, togglePin, updateNote } from "../store";
@@ -16,14 +18,6 @@ const DATE_REFRESH = 60_000;
 
 /** The body starts tall enough to write into and grows with its text. */
 const BODY_MIN_HEIGHT = 300;
-
-function notifyDeleted(): void {
-  try {
-    Haptics.notification("warning");
-  } catch {
-    // No haptics on this platform.
-  }
-}
 
 export function Editor(props: { id: string }) {
   // Read once: the inputs own the text from here on, and every edit reaches the
@@ -41,7 +35,7 @@ export function Editor(props: { id: string }) {
   cleanup(() => clearInterval(timer));
 
   const note = computed(() => getNote(props.id));
-  const pinned = computed(() => getNote(props.id)?.pinned === true);
+  const pinned = computed(() => note()?.pinned === true);
 
   // The user handed the page back (back button, swipe) or the route was popped
   // from code: the page leaves the stack and this cleanup runs. A note with no
@@ -72,11 +66,7 @@ export function Editor(props: { id: string }) {
 
   const togglePinned = () => {
     if (getNote(props.id) === undefined) return;
-    try {
-      Haptics.selection();
-    } catch {
-      // No haptics on this platform.
-    }
+    selection();
     togglePin(props.id);
   };
 
@@ -87,7 +77,7 @@ export function Editor(props: { id: string }) {
       if (!confirmed) return;
       leaving = true;
       removeNote(props.id);
-      notifyDeleted();
+      noteDeleted();
       nav.pop();
     });
   };
@@ -97,11 +87,7 @@ export function Editor(props: { id: string }) {
   const done = () => {
     Keyboard.dismiss();
     void flush();
-    try {
-      Haptics.notification("success");
-    } catch {
-      // No haptics on this platform.
-    }
+    noteSaved();
     nav.pop();
   };
 
@@ -111,6 +97,7 @@ export function Editor(props: { id: string }) {
         class="p-1 active:opacity-60"
         onPress={done}
         role="button"
+        hitSlop={8}
         testID="done"
         accessibilityLabel="Done"
       >
@@ -120,26 +107,29 @@ export function Editor(props: { id: string }) {
         class="p-1 active:opacity-60"
         onPress={togglePinned}
         role="button"
+        hitSlop={8}
         testID="pin-toggle"
         accessibilityLabel={pinned() ? "Unpin note" : "Pin note"}
       >
-        <Text
-          class={`text-[18px] leading-[22px] ${pinned() ? "text-ember" : "text-ink-muted"}`}
+        <Image
+          src={PinIcon}
+          class="size-5"
+          classList={{
+            "tint-ember": pinned(),
+            "tint-ink-muted": !pinned(),
+          }}
           accessibilityElementsHidden
-        >
-          ⚑
-        </Text>
+        />
       </View>
       <View
         class="p-1 active:opacity-60"
         onPress={askDelete}
         role="button"
+        hitSlop={8}
         testID="delete-note"
         accessibilityLabel="Delete note"
       >
-        <Text class="text-[18px] leading-[22px] text-danger" accessibilityElementsHidden>
-          🗑
-        </Text>
+        <Image src={TrashIcon} class="size-5 tint-danger" accessibilityElementsHidden />
       </View>
     </View>
   );
@@ -188,6 +178,7 @@ export function Editor(props: { id: string }) {
               value={body()}
               onChange={onBody}
               placeholder="Start writing…"
+              autoCapitalize="sentences"
               onContentSizeChange={({ size }) => bodyHeight.set(size.height)}
               style={{ height: Math.max(bodyHeight(), BODY_MIN_HEIGHT) }}
               class="text-[18px] leading-[28px] text-ink placeholder:text-ink-muted"

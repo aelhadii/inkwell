@@ -2,9 +2,9 @@
 // sorted view for the list, and debounced persistence through `Storage`.
 
 import { Storage, computed, signal } from "nsh";
+import { applyPatch, createNote, parseNotes, serializeNotes, sortNotes } from "./model";
 import { STORAGE_KEY } from "./types";
 import type { Note, NoteColor, NotePatch } from "./types";
-import { applyPatch, createNote, parseNotes, serializeNotes, sortNotes } from "./model";
 
 /** How long a change waits before it is written. */
 const PERSIST_DELAY = 300;

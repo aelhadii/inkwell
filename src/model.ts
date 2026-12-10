@@ -40,7 +40,7 @@ const WEEKDAYS = [
 /** Makes the `-${random}` half of an id unique even within one millisecond. */
 let idSequence = 0;
 
-function idPart(now: number): string {
+function idPart(): string {
   const noise = Math.random().toString(36).slice(2, 8);
   idSequence = (idSequence + 1) % 46_656; // 36^3
   return `${noise}${idSequence.toString(36).padStart(3, "0")}`;
@@ -55,12 +55,9 @@ function isBlank(value: string): boolean {
 }
 
 /** A new note with the given fields, created at `now` (epoch ms). */
-export function createNote(
-  now: number,
-  init?: Partial<Pick<Note, "title" | "body" | "color" | "pinned">>,
-): Note {
+export function createNote(now: number, init?: NotePatch): Note {
   return {
-    id: `${now.toString(36)}-${idPart(now)}`,
+    id: `${now.toString(36)}-${idPart()}`,
     title: init?.title ?? "",
     body: init?.body ?? "",
     color: init?.color ?? null,

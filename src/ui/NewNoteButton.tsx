@@ -3,7 +3,7 @@
 // home indicator with `pb-[env(safe-area-inset-bottom)]` on its wrapper, which
 // the platform updates natively (a style cannot take an env() length).
 import { Text, View } from "nsh";
-import { Haptics } from "nsh/mobile";
+import { noteCreated } from "../haptics";
 
 export interface NewNoteButtonProps {
   onPress: () => void;
@@ -11,13 +11,7 @@ export interface NewNoteButtonProps {
 
 export function NewNoteButton(props: NewNoteButtonProps) {
   const press = () => {
-    // Haptics have no availability check of their own in nsh 0.9; the call is
-    // harmless on the desktops and absent in headless tests, so guard it there.
-    try {
-      Haptics.impact("light");
-    } catch {
-      // No haptics on this platform.
-    }
+    noteCreated();
     props.onPress();
   };
 

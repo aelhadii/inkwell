@@ -58,4 +58,4 @@ Built by Orca workers running **opencode with `deepseek/deepseek-flash`**, coord
 
 ## Release to TestFlight (needs a Mac with Xcode — see RELEASE.md)
 
-`nsh.json` `id` must change from `com.example.inkwell` to your own bundle ID before the first upload.
+`nsh.json` `id` is `com.ame.inkwell`. Change it to the bundle ID you register before the first App Store upload, because it can't change afterwards.

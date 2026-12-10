@@ -1,2 +1,8 @@
 .nsh/
 target/
+.DS_Store
+*.ipa
+*.mobileprovision
+*.p8
+*.p12
+AuthKey_*

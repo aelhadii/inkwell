@@ -28,6 +28,7 @@ function Chip(props: ChipProps) {
       }}
       onPress={props.onPress}
       role="button"
+      hitSlop={{ top: 6, bottom: 6, left: 2, right: 2 }}
       testID={props.testID}
       accessibilityLabel={props.label}
       accessibilityState={{ selected: props.selected }}

@@ -1,5 +1,6 @@
-// A 24-point colour swatch: the note tint inside a hairline ring, with a 2-point
-// ember ring while it is the chosen colour. The Default swatch is the card colour.
+// A 24-point colour swatch: the brighter swatch of a note tint inside a hairline
+// ring, with a 2-point ember ring while it is chosen. The Default swatch is the
+// card colour.
 import { View } from "nsh";
 import type { NoteColor } from "../types";
 import { dotClass } from "./colors";
@@ -21,6 +22,7 @@ export function ColorDot(props: ColorDotProps) {
       class={`size-6 rounded-full border border-hairline ${dotClass(props.color)}`}
       classList={{ "border-2 border-ember": props.selected === true }}
       onPress={props.onPress}
+      hitSlop={props.onPress === undefined ? undefined : 10}
       role={props.onPress ? "button" : undefined}
       testID={props.testID}
       accessibilityLabel={props.accessibilityLabel}

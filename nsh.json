@@ -3,6 +3,7 @@
   "id": "com.ame.inkwell",
   "version": "1.0.0",
   "build": 1,
+  "icon": "icon.png",
   "theme": "theme.json",
   "appearance": "system",
   "ios": {

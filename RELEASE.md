@@ -1,6 +1,6 @@
 # Shipping Inkwell to TestFlight
 
-nsh packages and uploads the app itself: no Xcode project and no EAS. iOS packaging still needs **macOS with Xcode installed**. This Mac currently has only the Command Line Tools.
+nsh packages and uploads the app itself: no Xcode project and no EAS. iOS packaging still needs **macOS with Xcode installed**.
 
 ## One-time setup
 
@@ -12,7 +12,7 @@ nsh packages and uploads the app itself: no Xcode project and no EAS. iOS packag
    ```
 2. **Try it in the simulator:** `nsh run . --target ios` (hot reload). For dark mode, run `xcrun simctl ui booted appearance dark`.
 3. **Apple Developer Program** membership ($99/yr).
-4. **Bundle ID:** pick one, e.g. `com.<you>.inkwell`, and register it under Certificates, Identifiers & Profiles. Put the same value in `nsh.json` `"id"`. It can never change once the app is in the store.
+4. **Bundle ID:** `nsh.json` uses `com.ame.inkwell` (free signing). For the store, register the ID you want to keep under Certificates, Identifiers & Profiles and put it in `nsh.json` `"id"`. It can never change once the app is in the store.
 5. **Distribution certificate:** create an *Apple Distribution* certificate and install it in your login keychain. Check it with:
    ```sh
    security find-identity -v -p codesigning
@@ -23,7 +23,7 @@ nsh packages and uploads the app itself: no Xcode project and no EAS. iOS packag
    "store": { "ios": { "appId": "1234567890", "betaGroups": ["Internal"] } }
    ```
 8. **API key:** App Store Connect → Users and Access → Integrations → Team key (App Manager). Save the `.p8` as `~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8`. You can download it only once. Never commit it.
-9. **App icon:** 1024×1024 PNG with no transparency. Save it as `icon.png` and set `"icon": "icon.png"` in `nsh.json`.
+9. **App icon:** `icon.png` (1024×1024, no transparency) is already set in `nsh.json`. Regenerate it with `swift scripts/make-icon.swift icon.png`.
 
 ## Every release
 

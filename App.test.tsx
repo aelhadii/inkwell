@@ -73,6 +73,32 @@ test("search filters notes by word and ignores accents", async () => {
   expect(app.texts()).toContain("Try another word or filter.");
 });
 
+test("the search clear button empties the query and brings every note back", async () => {
+  const app = await open("./App.tsx", {
+    storage: storageWith([
+      note("n1", "Groceries", "Milk, eggs, bread"),
+      note("n2", "Weekend ideas", "Hike the coast"),
+    ]),
+    clock,
+  });
+
+  await app.waitFor("text:Groceries");
+  await app.type("id:search", "milk");
+  expect(app.value("id:search")).toBe("milk");
+  expect(app.shows("id:search-clear")).toBe(true);
+
+  await app.press("id:search-clear");
+  expect(app.value("id:search")).toBe("");
+  expect(app.shows("id:search-clear")).toBe(false);
+
+  // The field keeps the focus, so the next key lands in it without a tap.
+  await app.keyboard.press("w");
+  expect(app.value("id:search")).toBe("w");
+  await app.press("id:search-clear");
+  await app.waitFor("text:Weekend ideas");
+  expect(app.texts()).toContain("Groceries");
+});
+
 test("the pinned filter shows only pinned notes", async () => {
   const app = await open("./App.tsx", {
     storage: storageWith([

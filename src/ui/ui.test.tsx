@@ -67,3 +67,35 @@ test("gallery renders in dark", async () => {
   expect(app.shows("id:new-note")).toBe(true);
   expect(app.texts()).toContain("Nothing here yet");
 });
+
+test("note cards speak their title, preview, date and pinned state", async () => {
+  const app = await open("./GalleryApp.tsx");
+
+  const pinned = app.accessibility("id:note-weekend");
+  expect(pinned?.role).toBe("button");
+  expect(pinned?.label).toBe(
+    "Weekend ideas, Hike the coastal path, then coffee at the little place by the harbour., Edited yesterday, Pinned",
+  );
+
+  const loose = app.accessibility("id:note-groceries");
+  expect(loose?.label).toBe(
+    "Groceries, Milk, eggs, bread — and something for dinner., Edited 2m ago",
+  );
+});
+
+test("colour dots speak their colour and selected state", async () => {
+  const app = await open("./GalleryApp.tsx");
+
+  expect(app.accessibility("id:color-default")?.label).toBe("Default colour");
+  expect(app.accessibility("id:color-default")?.selected).toBe(true);
+  expect(app.accessibility("id:color-sage")?.label).toBe("Sage colour");
+  expect(app.accessibility("id:color-sage")?.selected).toBe(false);
+
+  await app.press("id:color-sage");
+  expect(app.accessibility("id:color-sage")?.selected).toBe(true);
+  expect(app.accessibility("id:color-default")?.selected).toBe(false);
+
+  // The filter rail's dots announce the colour they filter by.
+  expect(app.accessibility("id:filter-sage")?.label).toBe("Sage notes");
+  expect(app.accessibility("id:filter-sage")?.role).toBe("button");
+});

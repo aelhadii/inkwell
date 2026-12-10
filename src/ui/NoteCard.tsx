@@ -4,10 +4,11 @@
 // Props are accessors (functions) rather than plain values, on purpose: a card
 // is rendered by `List`, whose row functions run once per recycled cell, so every
 // piece of text and state is read inside JSX and follows the row's item.
-import { Text, View } from "nsh";
+import { Image, Text, View } from "nsh";
 import type { Accessor } from "nsh";
 import { ContextMenu } from "nsh/base";
 import type { MenuButtonItem } from "nsh/base";
+import PinIcon from "../../assets/icons/pin.svg";
 import { NOTE_COLORS } from "../types";
 import type { NoteColor } from "../types";
 import { COLOR_LABELS, tintClass } from "./colors";
@@ -66,6 +67,13 @@ function menuItems(pinned: boolean, color: NoteColor | null): MenuButtonItem[] {
   ];
 }
 
+/** One spoken label for the whole card: title, preview, date, and pin state. */
+function cardLabel(title: string, preview: string, date: string, pinned: boolean): string {
+  const parts = [title, preview, date].filter((part) => part.length > 0);
+  if (pinned) parts.push("Pinned");
+  return parts.join(", ");
+}
+
 export function NoteCard(props: NoteCardProps) {
   const handleSelect = (event: { id: string }) => {
     if (event.id === "pin" || event.id === "unpin") {
@@ -88,7 +96,13 @@ export function NoteCard(props: NoteCardProps) {
           testID={props.testID}
           onPress={props.onPress}
           role="button"
-          accessibilityLabel={props.title()}
+          accessible
+          accessibilityLabel={cardLabel(
+            props.title(),
+            props.preview(),
+            props.dateLabel(),
+            props.pinned(),
+          )}
           accessibilityHint="Opens this note"
           class={`gap-2 rounded-(--radius) border border-hairline p-4 active:opacity-75 ${tintClass(props.color())}`}
         >
@@ -107,12 +121,7 @@ export function NoteCard(props: NoteCardProps) {
               {props.dateLabel()}
             </Text>
             <If when={props.pinned()}>
-              <Text
-                class="text-[13px] leading-[18px] text-ember"
-                accessibilityLabel="Pinned"
-              >
-                ⚑
-              </Text>
+              <Image src={PinIcon} class="size-3.5 tint-ember" accessibilityElementsHidden />
             </If>
           </View>
         </View>

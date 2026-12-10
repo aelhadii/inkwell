@@ -1,14 +1,14 @@
 // The notes list: search and filters above a two-column grid, pinned notes in
 // their own section first, then the rest by last edit. A floating ember "+"
 // makes a note and opens it in the editor.
-import { List, Text, View, cleanup, computed, signal } from "nsh";
+import { Keyboard, List, Text, View, cleanup, computed, signal } from "nsh";
 import type { Accessor } from "nsh";
 import { NavPage } from "nsh/base";
-import { Haptics } from "nsh/mobile";
-import type { Note, NoteFilter } from "../types";
-import { nav } from "../nav";
+import { noteDeleted } from "../haptics";
 import { isEmptyNote, notePreview, noteTitle, relativeTime, visibleNotes } from "../model";
+import { nav } from "../nav";
 import { addNote, notes, ready, removeNote, setColor, togglePin } from "../store";
+import type { Note, NoteFilter } from "../types";
 import {
   EmptyState,
   FilterChips,
@@ -23,19 +23,11 @@ import { confirmDelete } from "./confirmDelete";
 /** How often the relative dates ("2m ago") refresh while the list is open. */
 const DATE_REFRESH = 60_000;
 
-function notifyDeleted(): void {
-  try {
-    Haptics.notification("warning");
-  } catch {
-    // No haptics on this platform (headless tests among them).
-  }
-}
-
 function removeWithConfirmation(note: Note): void {
   void confirmDelete(noteTitle(note)).then((confirmed) => {
     if (!confirmed) return;
     removeNote(note.id);
-    notifyDeleted();
+    noteDeleted();
   });
 }
 
@@ -58,7 +50,11 @@ function NoteCell(props: { note: Accessor<Note>; now: Accessor<number> }) {
           dateLabel={() => relativeTime(note().updatedAt, props.now())}
           color={() => note().color}
           pinned={() => note().pinned}
-          onPress={() => nav.push({ name: "editor", id: note().id })}
+          onPress={() => {
+            // The card is a reading surface: put the search keyboard away first.
+            Keyboard.dismiss();
+            nav.push({ name: "editor", id: note().id });
+          }}
           onPin={() => togglePin(note().id)}
           onColor={(color) => setColor(note().id, color)}
           onDelete={() => removeWithConfirmation(note())}
@@ -170,6 +166,7 @@ export function NotesList() {
           class="p-1 active:opacity-60"
           onPress={createNote}
           role="button"
+          hitSlop={8}
           testID="compose"
           accessibilityLabel="New note"
         >
