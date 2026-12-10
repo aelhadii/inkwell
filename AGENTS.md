@@ -14,7 +14,7 @@ nsh check          # TypeScript check — must be clean
 nsh test           # headless tests (*.test.tsx / *.test.ts) — must pass
 nsh build .        # bundle; prints `warn ... unknown class` for bad Tailwind classes — must have no warnings
 ```
-No Xcode on this machine: do not run `nsh run --target ios` or `nsh package`.
+Xcode is installed. The coordinator runs the simulator (`nsh run . --target ios`); workers should not start it, or `nsh package`.
 
 ## Rules that bite (from the nsh docs)
 
@@ -31,6 +31,8 @@ No Xcode on this machine: do not run `nsh run --target ios` or `nsh package`.
 - Context menu (long-press on iOS): `ContextMenu` from `"nsh/base"` — check its props in `base.d.ts`.
 - Storage: `Storage` from `"nsh"`, async, string values only (store JSON), 5 MB cap. Tests seed it with `open("./App.tsx", { storage: { [key]: "…" } })`.
 - Haptics: `Haptics` from `"nsh/mobile"` (check `mobile.d.ts`).
+- Do not put `bg-*`/`text-*` in a `NavPage` `headerClass` on a page with `headerLargeTitle`: it hides the large title on iOS.
+- With a large title or a scrolling page, the scroll view (List/Scroll) must be the page's main content: put search fields etc. in the List `header`, or they end up under the navigation bar.
 - Safe areas: `pt-[env(safe-area-inset-top)]`, `pb-[env(safe-area-inset-bottom)]`. Inside a `NavPage` the system header handles the top.
 - Unsupported Tailwind: `peer-*`, `before:`/`after:`, arbitrary properties. Unknown classes are build warnings — fix them.
 

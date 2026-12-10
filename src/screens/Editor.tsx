@@ -1,7 +1,7 @@
 // The note editor: a title line and a growing body, saved as you type. The
 // header holds pin and delete; the footer shows when it was last edited and the
 // colour picker. An empty note is discarded when the page is left.
-import { Scroll, Text, View, cleanup, computed, effect, signal, untracked } from "nsh";
+import { Keyboard, Scroll, Text, View, cleanup, computed, effect, signal, untracked } from "nsh";
 import type { InputRef } from "nsh";
 import { Input, NavPage } from "nsh/base";
 import { Haptics } from "nsh/mobile";
@@ -89,8 +89,30 @@ export function Editor(props: { id: string }) {
     });
   };
 
+  /** Done: write now, put the keyboard away and go back. Autosave already kept
+   * every keystroke, so this is the reassuring explicit save people expect. */
+  const done = () => {
+    Keyboard.dismiss();
+    void flush();
+    try {
+      Haptics.notification("success");
+    } catch {
+      // No haptics on this platform.
+    }
+    nav.pop();
+  };
+
   const headerRight = (
     <View class="flex-row items-center gap-4">
+      <View
+        class="p-1 active:opacity-60"
+        onPress={done}
+        role="button"
+        testID="done"
+        accessibilityLabel="Done"
+      >
+        <Text class="text-[17px] leading-[22px] font-semibold text-ember">Done</Text>
+      </View>
       <View
         class="p-1 active:opacity-60"
         onPress={togglePinned}
@@ -120,7 +142,25 @@ export function Editor(props: { id: string }) {
   );
 
   return (
-    <NavPage title="" headerRight={headerRight} headerClass="bg-paper">
+    <NavPage
+      title=""
+      headerRight={headerRight}
+      headerClass="bg-paper text-ink tint-ember"
+      ios={{
+        // Native bar buttons on iOS; the views of `headerRight` stay the
+        // fallback elsewhere (and in headless tests).
+        headerRightItems: [
+          { key: "done", systemItem: "done", label: "Done", onPress: done },
+          {
+            key: "pin",
+            symbol: pinned() ? "pin.fill" : "pin",
+            label: pinned() ? "Unpin note" : "Pin note",
+            onPress: togglePinned,
+          },
+          { key: "delete", symbol: "trash", label: "Delete note", onPress: askDelete },
+        ],
+      }}
+    >
       <If when={note()}>
         {(current) => (
           <Scroll

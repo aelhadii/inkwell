@@ -164,3 +164,23 @@ test("deleting from the editor asks first, then removes the note", async () => {
   expect(app.dialogs()[0]?.title).toBe("Delete “Groceries”?");
   expect(app.texts()).not.toContain("Groceries");
 });
+
+test("Done saves the note and returns to the list", async () => {
+  const app = await open("./App.tsx", { storage: storageWith([]), clock });
+
+  await app.waitFor("id:compose");
+  await app.press("id:compose");
+  await app.waitFor("id:note-title");
+  await app.type("id:note-title", "Ideas");
+  await app.type("id:note-body", "Ship Inkwell to TestFlight");
+  await app.press("id:done");
+
+  await app.waitFor("text:Ideas");
+  expect(app.shows("id:note-title")).toBe(false);
+  await app.waitUntil(() => (app.storage()[STORAGE_KEY] ?? "").includes("Ship Inkwell"));
+});
+
+test("the list header shows the Inkwell wordmark", async () => {
+  const app = await open("./App.tsx", { storage: storageWith([]), clock });
+  await app.waitFor("label:Inkwell");
+});

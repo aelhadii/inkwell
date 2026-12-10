@@ -40,6 +40,8 @@ In the app, these are also exposed under shadcn names so `nsh/base` components t
 
 System font (SF Pro) throughout, iOS ramp: `large-title` 34/41 bold for screen titles, `title` 24/30 bold for the note title, `headline` 17/22 semibold for card titles, `editor` 18/28 for the note body, `callout` 15/21 for card previews (max 3 lines), `footnote` 13/18 medium for dates, `overline` 12/16 semibold caps for section labels (PINNED, NOTES).
 
+**Wordmark:** the app name "Inkwell" is set in **OpenMono Bold** (Anomaly's monospace typeface, the one opencode.ai uses for its titles; SIL OFL 1.1, file and licence in `assets/fonts/`), 20px in the navigation bar, followed by a 3px ember caret. OpenMono is for the wordmark only; all reading text stays SF Pro.
+
 ## Space and shape
 
 4-pt grid: `space-1` 4, `space-2` 8, `space-3` 12, `space-4` 16 (screen margin, card padding), `space-6` 24, `space-8` 32. Radii: `radius-sm` 8 (chips, search), `radius-md` 14 (cards; the theme's `--radius`), `radius-lg` 22 (floating button, dialogs).
@@ -50,6 +52,7 @@ System font (SF Pro) throughout, iOS ramp: `large-title` 34/41 bold for screen t
 - **NoteGrid** — two-column masonry-feel grid on phone (`List numColumns={2}`), gap 8; pinned section first under an `overline` label.
 - **SearchField** — `bg-sunken`, `radius-sm`, height 40, magnifier glyph, placeholder "Search notes".
 - **FilterChips** — All / Pinned / colour dots. Selected chip `bg-ember-soft text-ink`.
+- **Header** — centred Wordmark as the title; trailing native `compose` bar button (new note). Editor header: native Done (saves, dismisses keyboard, returns), pin, trash.
 - **NewNoteButton** — 56×56, `bg-ember`, `radius-lg`, `shadow-float`, bottom-right above the safe area, "+" in ember-ink. Haptic on press.
 - **Editor** — `NavPage` with transparent header; title input `title`, body multiline input `editor`, colour picker row of 6 dots (default + 5 tints) in a bottom toolbar; autosaves 400ms after typing stops; shows "Edited 2m ago".
 - **EmptyState** — centred, `space-8` padding, a large muted glyph, one headline, one callout line.

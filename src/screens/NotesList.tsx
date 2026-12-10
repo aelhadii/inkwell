@@ -1,7 +1,7 @@
 // The notes list: search and filters above a two-column grid, pinned notes in
 // their own section first, then the rest by last edit. A floating ember "+"
 // makes a note and opens it in the editor.
-import { List, View, cleanup, computed, signal } from "nsh";
+import { List, Text, View, cleanup, computed, signal } from "nsh";
 import type { Accessor } from "nsh";
 import { NavPage } from "nsh/base";
 import { Haptics } from "nsh/mobile";
@@ -16,6 +16,7 @@ import {
   NoteCard,
   SearchField,
   SectionLabel,
+  Wordmark,
 } from "../ui";
 import { confirmDelete } from "./confirmDelete";
 
@@ -107,6 +108,10 @@ export function NotesList() {
   // cell scrolls with the items and keeps one scroll view for the whole page.
   const header = (
     <View class="gap-2">
+      <View class="gap-2 pb-2">
+        <SearchField value={query()} onChange={query.set} />
+        <FilterChips value={filter()} onChange={filter.set} />
+      </View>
       <If when={pinned().length > 0}>
         <View>
           <SectionLabel label="Pinned" />
@@ -136,43 +141,55 @@ export function NotesList() {
     </View>
   );
 
-  return (
-    <NavPage title="Notes" headerLargeTitle headerClass="bg-paper">
-      <View class="flex-1 bg-paper">
-        <View class="gap-2 px-4 pt-2">
-          <SearchField value={query()} onChange={query.set} />
-          <FilterChips value={filter()} onChange={filter.set} />
-        </View>
+  // With a large title the content scrolls under the header, and only the
+  // scroll view gets the inset below it: so search and filters live in the
+  // List's header and the empty states in its `empty` slot, one scroll view
+  // for the whole page.
+  const empty = (
+    <If when={ready()}>
+      <EmptyState
+        title={notes().length === 0 ? "Nothing here yet" : "No matches"}
+        message={
+          notes().length === 0 ? "Tap + to write your first note." : "Try another word or filter."
+        }
+      />
+    </If>
+  );
 
-        <View class="flex-1">
-          <If when={ready()}>
-            <If when={visible().length === 0}>
-              <EmptyState
-                title={notes().length === 0 ? "Nothing here yet" : "No matches"}
-                message={
-                  notes().length === 0
-                    ? "Tap + to write your first note."
-                    : "Try another word or filter."
-                }
-              />
-            </If>
-            <If when={visible().length > 0}>
-              <List
-                each={rest()}
-                keyExtractor={(note) => note.id}
-                numColumns={2}
-                estimatedItemSize={190}
-                style={{ flex: 1 }}
-                contentStyle={{ padding: 16, paddingBottom: 96, gap: 8 }}
-                header={header}
-                keyboardDismissMode="interactive"
-                testID="notes-list"
-              >
-                {(note) => <NoteCell note={note} now={now} />}
-              </List>
-            </If>
-          </If>
+  return (
+    <NavPage
+      title=""
+      headerTitle={<Wordmark size={20} />}
+      headerRight={
+        <View
+          class="p-1 active:opacity-60"
+          onPress={createNote}
+          role="button"
+          testID="compose"
+          accessibilityLabel="New note"
+        >
+          <Text class="text-[17px] leading-[22px] font-semibold text-ember">New</Text>
         </View>
+      }
+      ios={{
+        headerRightItems: [{ key: "compose", systemItem: "compose", label: "New note", onPress: createNote }],
+      }}
+    >
+      <View class="flex-1 bg-paper">
+        <List
+          each={rest()}
+          keyExtractor={(note) => note.id}
+          numColumns={2}
+          estimatedItemSize={190}
+          style={{ flex: 1 }}
+          contentStyle={{ padding: 16, paddingBottom: 96, gap: 8 }}
+          header={header}
+          empty={visible().length === 0 ? empty : undefined}
+          keyboardDismissMode="interactive"
+          testID="notes-list"
+        >
+          {(note) => <NoteCell note={note} now={now} />}
+        </List>
 
         <NewNoteButton onPress={createNote} />
       </View>
