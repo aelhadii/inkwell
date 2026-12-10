@@ -53,3 +53,13 @@ nsh publish status ios                                   # 0 live · 10 processi
 ## CI (optional)
 
 On a GitHub Actions `macos` runner, pin the nsh version and pass `--build ${{ github.run_number }}` to `nsh package`. Store the certificate (.p12), the profile and the .p8 as encrypted secrets.
+
+## Run on your own iPhone without a paid account
+
+Free "Personal Team" signing works for your own phone. The app expires after 7 days, and it can't go to TestFlight.
+
+1. Sign in to Xcode with your Apple ID (Settings → Accounts), and turn on Developer Mode on the iPhone.
+2. Once, let Xcode make a certificate and profile for the bundle ID in `nsh.json`: build any Xcode project for the phone with that bundle ID, your Personal Team and automatic signing, e.g.
+   `xcodebuild -scheme MyApp -destination id=<UDID> -allowProvisioningUpdates -allowProvisioningDeviceRegistration DEVELOPMENT_TEAM=<team> PRODUCT_BUNDLE_IDENTIFIER=<id> build`
+3. `scripts/install-device.sh` packages, installs and launches. Re-run it every 7 days.
+4. First time only: on the iPhone, Settings → General → VPN & Device Management → trust your Apple ID.
