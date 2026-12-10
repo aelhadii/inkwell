@@ -8,4 +8,5 @@ export { NewNoteButton } from "./NewNoteButton";
 export { NoteCard } from "./NoteCard";
 export { SearchField } from "./SearchField";
 export { SectionLabel } from "./SectionLabel";
+export { SelectionBar } from "./SelectionBar";
 export { Wordmark } from "./Wordmark";

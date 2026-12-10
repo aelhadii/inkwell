@@ -145,6 +145,17 @@ export function removeNote(id: string): void {
   markDirty();
 }
 
+/** Removes every note in `ids` in a single write; a no-op when none match. */
+export function removeNotes(ids: readonly string[]): void {
+  if (ids.length === 0) return;
+  const doomed = new Set(ids);
+  const current = raw();
+  const next = current.filter((note) => !doomed.has(note.id));
+  if (next.length === current.length) return;
+  raw.set(next);
+  markDirty();
+}
+
 /** Pinning is not an edit, so it leaves `updatedAt` alone. */
 export function togglePin(id: string): void {
   const current = raw();

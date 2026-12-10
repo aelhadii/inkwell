@@ -239,6 +239,95 @@ test("the editor's 'Edited' label updates after an edit", async () => {
   await app.waitFor("text:Edited Just now");
 });
 
+test("select mode deletes several notes at once", async () => {
+  const app = await open("./App.tsx", {
+    storage: storageWith([
+      note("n1", "Groceries", "Milk, eggs", { updatedAt: T0 - 60_000 }),
+      note("n2", "Weekend ideas", "Hike the coast", { updatedAt: T0 - 120_000 }),
+      note("n3", "Kept", "Still here", { updatedAt: T0 - 180_000 }),
+    ]),
+    clock,
+  });
+
+  await app.waitFor("text:Groceries");
+  await app.press("id:select-mode");
+  await app.waitFor("text:Select Notes");
+  expect(app.shows("id:select-cancel")).toBe(true);
+  expect(app.texts()).toContain("Select All");
+  // Nothing chosen yet: Delete is muted and refuses presses.
+  expect(app.enabled("id:delete-selected")).toBe(false);
+
+  await app.press("text:Groceries");
+  await app.press("text:Weekend ideas");
+  await app.waitFor("text:2 Selected");
+  expect(app.texts()).toContain("Delete (2)");
+  expect(app.accessibility("label:Groceries, Milk, eggs, 1m ago, selected")?.selected).toBe(true);
+  expect(app.accessibility("label:Kept, Still here, 3m ago")?.selected).toBe(false);
+
+  app.onDialog(() => "Delete");
+  await app.press("id:delete-selected");
+
+  await app.waitFor("text:Kept");
+  expect(app.dialogs()[0]?.title).toBe("Delete 2 notes?");
+  expect(app.texts()).not.toContain("Groceries");
+  expect(app.texts()).not.toContain("Weekend ideas");
+  // Select mode exited with the notes and the + button is back.
+  expect(app.shows("id:select-cancel")).toBe(false);
+  expect(app.shows("id:new-note")).toBe(true);
+  await app.waitUntil(() => JSON.parse(app.storage()[STORAGE_KEY] ?? "[]").length === 1);
+});
+
+test("Select All chooses the visible notes only", async () => {
+  const app = await open("./App.tsx", {
+    storage: storageWith([
+      note("n1", "Pinned one", "Kept close", { pinned: true, updatedAt: T0 - 60_000 }),
+      note("n2", "Loose one", "Just a note", { updatedAt: T0 - 120_000 }),
+    ]),
+    clock,
+  });
+
+  await app.waitFor("text:Pinned one");
+  await app.press("id:filter-pinned");
+  await app.waitFor("text:Pinned one");
+
+  await app.press("id:select-mode");
+  await app.press("id:select-all");
+  await app.waitFor("text:1 Selected");
+  expect(app.texts()).toContain("Deselect All");
+
+  // Pressing it again clears the same visible notes.
+  await app.press("id:select-all");
+  await app.waitFor("text:Select Notes");
+  expect(app.texts()).toContain("Select All");
+});
+
+test("Cancel leaves select mode and cards open again", async () => {
+  const app = await open("./App.tsx", {
+    storage: storageWith([note("n1", "Groceries", "Milk")]),
+    clock,
+  });
+
+  await app.waitFor("text:Groceries");
+  await app.press("id:select-mode");
+  await app.press("text:Groceries");
+  await app.waitFor("text:1 Selected");
+
+  await app.press("id:select-cancel");
+  await app.waitFor("id:select-mode");
+  expect(app.shows("id:select-cancel")).toBe(false);
+
+  await app.press("text:Groceries");
+  await app.waitFor("id:note-title");
+  expect(app.value("id:note-title")).toBe("Groceries");
+});
+
+test("with no notes there is no Select button", async () => {
+  const app = await open("./App.tsx", { storage: storageWith([]), clock });
+
+  await app.waitFor("text:Nothing here yet");
+  expect(app.shows("id:select-mode")).toBe(false);
+});
+
 test("the list card shows the new text and date after an edit", async () => {
   const app = await open("./App.tsx", { storage: storageWith([note("a", "Groceries", "Milk")]), clock });
 

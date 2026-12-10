@@ -14,3 +14,16 @@ export async function confirmDelete(title: string): Promise<boolean> {
   });
   return action === "delete";
 }
+
+/** The delete confirmation for a multi-note selection: Delete 3 notes? */
+export async function confirmDeleteMany(count: number): Promise<boolean> {
+  const { action } = await AlertDialog.show({
+    title: count === 1 ? "Delete 1 note?" : `Delete ${count} notes?`,
+    description: "This can’t be undone.",
+    actions: [
+      { id: "cancel", label: "Cancel", role: "cancel" },
+      { id: "delete", label: "Delete", role: "destructive" },
+    ],
+  });
+  return action === "delete";
+}

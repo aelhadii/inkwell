@@ -30,6 +30,7 @@ Short, friendly, lowercase-free sentence case. Empty states invite, never scold:
 | `ember-ink` | #FFFFFF | #1A0E08 | Text on ember |
 | `ember-soft` | #FBE6DA | #3A2418 | Selected chip, search highlight |
 | `danger` | #B42318 | #F97066 | Delete only |
+| `danger-ink` | #FFFFFF | #1A0E08 | Text on danger (6.6:1 / 6.8:1) |
 | `tint-sand/sage/sky/rose/lilac` | pale | deep | User-chosen note colours (card fills) |
 | `swatch-sand/sage/sky/rose/lilac` | mid | mid-bright | The colour dots in filters and the picker; brighter than the tints so the five stay distinct in dark mode |
 
@@ -54,6 +55,7 @@ System font (SF Pro) throughout, iOS ramp: `large-title` 34/41 bold for screen t
 - **SearchField** — `bg-sunken`, `radius-sm`, height 40, magnifier glyph, placeholder "Search notes".
 - **FilterChips** — All / Pinned / colour dots. Selected chip `bg-ember-soft text-ink`.
 - **Header** — paper-coloured bar, centred Wordmark as the title; trailing native `compose` bar button (new note). Editor header: native Done (saves, dismisses keyboard, returns), pin, trash.
+- **Select mode** — header Select (or long-press → Select) enters it; cards toggle with an ember check circle and 2px ember ring; header shows Cancel · “N Selected” · Select All; **SelectionBar** replaces the + with a full-width `bg-danger text-danger-ink` “Delete (N)” that confirms “Delete N notes?”.
 - **NewNoteButton** — 56×56, `bg-ember`, `radius-lg`, `shadow-float`, bottom-right above the safe area, "+" in ember-ink. Haptic on press.
 - **Editor** — `NavPage` with transparent header; title input `title`, body multiline input `editor`, colour picker row of 6 dots (default + 5 tints) in a bottom toolbar; autosaves 400ms after typing stops; shows "Edited 2m ago".
 - **EmptyState** — centred, `space-8` padding, a large muted glyph, one headline, one callout line.

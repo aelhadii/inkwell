@@ -11,6 +11,7 @@ import {
   notes,
   ready,
   removeNote,
+  removeNotes,
   setColor,
   togglePin,
   updateNote,
@@ -118,6 +119,31 @@ describe("removeNote", () => {
   test("ignores an unknown id", () => {
     const created = addNote();
     removeNote("missing");
+    expect(notes().map((n: Note) => n.id)).toEqual([created.id]);
+  });
+});
+
+describe("removeNotes", () => {
+  test("removes every listed note at once", () => {
+    const first = addNote({ title: "First" });
+    const second = addNote({ title: "Second" });
+    const third = addNote({ title: "Third" });
+    removeNotes([first.id, third.id]);
+    expect(notes().map((n: Note) => n.id)).toEqual([second.id]);
+    expect(getNote(first.id)).toBeUndefined();
+    expect(getNote(third.id)).toBeUndefined();
+  });
+
+  test("ignores unknown ids alongside real ones", () => {
+    const kept = addNote({ title: "Kept" });
+    removeNotes(["missing", kept.id, "also-missing"]);
+    expect(notes()).toEqual([]);
+  });
+
+  test("does nothing when none match", () => {
+    const created = addNote({ title: "Kept" });
+    removeNotes(["missing"]);
+    removeNotes([]);
     expect(notes().map((n: Note) => n.id)).toEqual([created.id]);
   });
 });

@@ -38,7 +38,8 @@
       "swatch-sage": "#AFCDA2",
       "swatch-sky": "#9FC1E0",
       "swatch-rose": "#E3A9B0",
-      "swatch-lilac": "#C2B4E3"
+      "swatch-lilac": "#C2B4E3",
+      "danger-ink": "#FFFFFF"
     },
     "dark": {
       "paper": "#121110",
@@ -77,7 +78,8 @@
       "swatch-sage": "#7FA772",
       "swatch-sky": "#6F9CC6",
       "swatch-rose": "#C98088",
-      "swatch-lilac": "#9C8CCB"
+      "swatch-lilac": "#9C8CCB",
+      "danger-ink": "#1A0E08"
     }
   }
 }
