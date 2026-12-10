@@ -1,0 +1,181 @@
+// The notes list: search and filters above a two-column grid, pinned notes in
+// their own section first, then the rest by last edit. A floating ember "+"
+// makes a note and opens it in the editor.
+import { List, View, cleanup, computed, signal } from "nsh";
+import type { Accessor } from "nsh";
+import { NavPage } from "nsh/base";
+import { Haptics } from "nsh/mobile";
+import type { Note, NoteFilter } from "../types";
+import { nav } from "../nav";
+import { notePreview, noteTitle, relativeTime, visibleNotes } from "../model";
+import { addNote, notes, ready, removeNote, setColor, togglePin } from "../store";
+import {
+  EmptyState,
+  FilterChips,
+  NewNoteButton,
+  NoteCard,
+  SearchField,
+  SectionLabel,
+} from "../ui";
+import { confirmDelete } from "./confirmDelete";
+
+/** How often the relative dates ("2m ago") refresh while the list is open. */
+const DATE_REFRESH = 60_000;
+
+function notifyDeleted(): void {
+  try {
+    Haptics.notification("warning");
+  } catch {
+    // No haptics on this platform (headless tests among them).
+  }
+}
+
+function removeWithConfirmation(note: Note): void {
+  void confirmDelete(noteTitle(note)).then((confirmed) => {
+    if (!confirmed) return;
+    removeNote(note.id);
+    notifyDeleted();
+  });
+}
+
+/**
+ * One card, wired to the store. `note` is an accessor because both the list's
+ * recycled cells and the pinned section's rows hand over a value that changes
+ * in place; every label is read inside JSX so a reused cell follows its note.
+ *
+ * NoteCard builds its context menu once, from the pin and colour it had when it
+ * was made, so the card is remade when either changes — and when a recycled cell
+ * moves to another note. That keeps Pin/Unpin and the checked colour true.
+ */
+function NoteCell(props: { note: Accessor<Note>; now: Accessor<number> }) {
+  return (
+    <Each of={[props.note()]} key={(note) => noteMenuKey(note)}>
+      {(note) => (
+        <NoteCard
+          title={() => noteTitle(note())}
+          preview={() => notePreview(note())}
+          dateLabel={() => relativeTime(note().updatedAt, props.now())}
+          color={() => note().color}
+          pinned={() => note().pinned}
+          onPress={() => nav.push({ name: "editor", id: note().id })}
+          onPin={() => togglePin(note().id)}
+          onColor={(color) => setColor(note().id, color)}
+          onDelete={() => removeWithConfirmation(note())}
+        />
+      )}
+    </Each>
+  );
+}
+
+/** Everything NoteCard's menu depends on, so a change makes a fresh card. */
+function noteMenuKey(note: Note): string {
+  return `${note.id}:${note.pinned ? "1" : "0"}:${note.color ?? "none"}`;
+}
+
+/** Splits notes into rows of two for the pinned grid inside the list header. */
+function rowsOfTwo(noteList: Note[]): Note[][] {
+  const rows: Note[][] = [];
+  for (let index = 0; index < noteList.length; index += 2) {
+    rows.push(noteList.slice(index, index + 2));
+  }
+  return rows;
+}
+
+export function NotesList() {
+  const query = signal("");
+  const filter = signal<NoteFilter>({ kind: "all" });
+  /** Refreshed on a timer so "Just now" / "2m ago" stay true while open. */
+  const now = signal(Date.now());
+  const timer = setInterval(() => now.set(Date.now()), DATE_REFRESH);
+  cleanup(() => clearInterval(timer));
+
+  const visible = computed(() => visibleNotes(notes(), filter(), query()));
+  const pinned = computed(() => visible().filter((note) => note.pinned));
+  const rest = computed(() => visible().filter((note) => !note.pinned));
+
+  const createNote = () => {
+    // Nothing to add to until Storage has been read; the button is on screen
+    // for that first frame.
+    if (!ready()) return;
+    const note = addNote();
+    nav.push({ name: "editor", id: note.id });
+  };
+
+  // The pinned section lives in the List's header as an ordinary two-column
+  // row stack. A flat two-column List cannot carry a heading partway through its
+  // own items, and two stacked Lists would fight for the page's height; a header
+  // cell scrolls with the items and keeps one scroll view for the whole page.
+  const header = (
+    <View class="gap-2">
+      <If when={pinned().length > 0}>
+        <View>
+          <SectionLabel label="Pinned" />
+          <View class="gap-2">
+            <Each of={rowsOfTwo(pinned())} key={(row) => row.map((note) => note.id).join("|")}>
+              {(row) => (
+                <View class="flex-row items-start gap-2">
+                  <Each of={row()} key={(note) => note.id}>
+                    {(note) => (
+                      <View class="flex-1">
+                        <NoteCell note={note} now={now} />
+                      </View>
+                    )}
+                  </Each>
+                  <If when={row().length < 2}>
+                    <View class="flex-1" />
+                  </If>
+                </View>
+              )}
+            </Each>
+          </View>
+        </View>
+      </If>
+      <If when={rest().length > 0}>
+        <SectionLabel label="Notes" />
+      </If>
+    </View>
+  );
+
+  return (
+    <NavPage title="Notes" headerLargeTitle headerClass="bg-paper">
+      <View class="flex-1 bg-paper">
+        <View class="gap-2 px-4 pt-2">
+          <SearchField value={query()} onChange={query.set} />
+          <FilterChips value={filter()} onChange={filter.set} />
+        </View>
+
+        <View class="flex-1">
+          <If when={ready()}>
+            <If when={visible().length === 0}>
+              <EmptyState
+                title={notes().length === 0 ? "Nothing here yet" : "No matches"}
+                message={
+                  notes().length === 0
+                    ? "Tap + to write your first note."
+                    : "Try another word or filter."
+                }
+              />
+            </If>
+            <If when={visible().length > 0}>
+              <List
+                each={rest()}
+                keyExtractor={(note) => note.id}
+                numColumns={2}
+                estimatedItemSize={190}
+                style={{ flex: 1 }}
+                contentStyle={{ padding: 16, paddingBottom: 96, gap: 8 }}
+                header={header}
+                keyboardDismissMode="interactive"
+                testID="notes-list"
+              >
+                {(note) => <NoteCell note={note} now={now} />}
+              </List>
+            </If>
+          </If>
+        </View>
+
+        <NewNoteButton onPress={createNote} />
+      </View>
+    </NavPage>
+  );
+}

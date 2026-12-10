@@ -1,9 +1,166 @@
+// End-to-end app flows: launch, create, search, the pinned section and filter,
+// persistence, discarding empty notes and deleting from the editor.
 import { expect, open, test } from "nsh/test";
+import { serializeNotes } from "./src/model";
+import { STORAGE_KEY } from "./src/types";
+import type { Note } from "./src/types";
 
-test("counts taps", async () => {
-  const app = await open("./App.tsx");
-  expect(app.texts()).toContain("0");
-  await app.press("Tap");
-  await app.press("Tap");
-  expect(app.texts()).toContain("2");
+/** A fixed wall time for the manual clock, so relative dates are stable. */
+const T0 = new Date("2026-01-15T12:00:00Z").getTime();
+const clock = { time: T0 };
+
+function note(id: string, title: string, body: string, extra: Partial<Note> = {}): Note {
+  return {
+    id,
+    title,
+    body,
+    color: null,
+    pinned: false,
+    createdAt: T0 - 300_000,
+    updatedAt: T0 - 300_000,
+    ...extra,
+  };
+}
+
+function storageWith(notes: Note[]): Record<string, string> {
+  return { [STORAGE_KEY]: serializeNotes(notes) };
+}
+
+test("first launch seeds the welcome note", async () => {
+  const app = await open("./App.tsx", { storage: {}, clock });
+
+  await app.waitFor("text:Welcome to Inkwell");
+  expect(app.texts()).toContain("Welcome to Inkwell");
+  expect(app.texts()).toContain("Just now");
+});
+
+test("creates a note from +, types into it, and shows it in the list", async () => {
+  const app = await open("./App.tsx", { storage: storageWith([]), clock });
+
+  await app.waitFor("text:Nothing here yet");
+  await app.press("id:new-note");
+  await app.waitFor("id:note-title");
+  await app.type("id:note-title", "Groceries");
+  await app.type("id:note-body", "Milk and eggs");
+  await app.back();
+
+  await app.waitFor("text:Groceries");
+  expect(app.texts()).toContain("Groceries");
+  expect(app.texts()).toContain("Milk and eggs");
+  await app.waitUntil(() => (app.storage()[STORAGE_KEY] ?? "").includes("Groceries"));
+});
+
+test("search filters notes by word and ignores accents", async () => {
+  const app = await open("./App.tsx", {
+    storage: storageWith([
+      note("n1", "Café Crème", "Coffee with milk", { updatedAt: T0 - 120_000 }),
+      note("n2", "Groceries", "Milk, eggs, bread", { updatedAt: T0 - 240_000 }),
+      note("n3", "Weekend ideas", "Hike the coast", { updatedAt: T0 - 360_000 }),
+    ]),
+    clock,
+  });
+
+  await app.waitFor("text:Groceries");
+  await app.type("id:search", "cafe");
+  await app.waitFor("text:Café Crème");
+  expect(app.texts()).toContain("Café Crème");
+  expect(app.texts()).not.toContain("Groceries");
+  expect(app.texts()).not.toContain("Weekend ideas");
+
+  await app.clear("id:search");
+  await app.type("id:search", "zzz");
+  await app.waitFor("text:No matches");
+  expect(app.texts()).toContain("Try another word or filter.");
+});
+
+test("the pinned filter shows only pinned notes", async () => {
+  const app = await open("./App.tsx", {
+    storage: storageWith([
+      note("n1", "Pinned one", "Kept close", { pinned: true, updatedAt: T0 - 60_000 }),
+      note("n2", "Loose one", "Just a note", { updatedAt: T0 - 120_000 }),
+    ]),
+    clock,
+  });
+
+  await app.waitFor("text:Pinned one");
+  expect(app.texts()).toContain("Loose one");
+  // Both sections are on screen, pinned first.
+  expect(app.texts()).toContain("PINNED");
+  expect(app.texts()).toContain("NOTES");
+
+  await app.press("id:filter-pinned");
+  await app.waitFor("text:Pinned one");
+  expect(app.texts()).not.toContain("Loose one");
+
+  // The pinned section's card opens its editor too.
+  await app.press("text:Pinned one");
+  await app.waitFor("id:note-title");
+  expect(app.value("id:note-title")).toBe("Pinned one");
+});
+
+test("pinning from the editor moves the note into the pinned section", async () => {
+  const app = await open("./App.tsx", {
+    storage: storageWith([note("n1", "Groceries", "Milk")]),
+    clock,
+  });
+
+  await app.waitFor("text:Groceries");
+  // No pinned section yet, only the filter chip.
+  expect(app.texts()).not.toContain("PINNED");
+
+  await app.press("text:Groceries");
+  await app.waitFor("id:pin-toggle");
+  await app.press("id:pin-toggle");
+  await app.waitFor("label:Unpin note");
+  await app.back();
+
+  await app.waitFor("text:Groceries");
+  // The pinned section's label.
+  expect(app.texts()).toContain("PINNED");
+});
+
+test("edits are saved and survive a fresh launch", async () => {
+  const app = await open("./App.tsx", {
+    storage: storageWith([note("n1", "Groceries", "Milk")]),
+    clock,
+  });
+
+  await app.press("text:Groceries");
+  await app.waitFor("id:note-body");
+  expect(app.value("id:note-body")).toBe("Milk");
+  await app.type("id:note-body", " and eggs");
+  await app.back();
+  await app.waitUntil(() => (app.storage()[STORAGE_KEY] ?? "").includes("Milk and eggs"));
+
+  const reopened = await open("./App.tsx", { storage: app.storage(), clock });
+  await reopened.press("text:Groceries");
+  await reopened.waitFor("id:note-body");
+  expect(reopened.value("id:note-body")).toBe("Milk and eggs");
+});
+
+test("a new note left empty is discarded on back", async () => {
+  const app = await open("./App.tsx", { storage: storageWith([]), clock });
+
+  await app.press("id:new-note");
+  await app.waitFor("id:note-title");
+  await app.back();
+
+  await app.waitFor("text:Nothing here yet");
+  await app.waitUntil(() => JSON.parse(app.storage()[STORAGE_KEY] ?? "[]").length === 0);
+});
+
+test("deleting from the editor asks first, then removes the note", async () => {
+  const app = await open("./App.tsx", {
+    storage: storageWith([note("n1", "Groceries", "Milk")]),
+    clock,
+  });
+
+  await app.press("text:Groceries");
+  await app.waitFor("id:delete-note");
+  app.onDialog(() => "Delete");
+  await app.press("id:delete-note");
+
+  await app.waitFor("text:Nothing here yet");
+  expect(app.dialogs()[0]?.title).toBe("Delete “Groceries”?");
+  expect(app.texts()).not.toContain("Groceries");
 });
