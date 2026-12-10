@@ -59,3 +59,7 @@ Claude Code planned the app, designed the Inkwell system, and coordinated the wo
 
 - [nsh](https://nsh.dev) by Longbridge (Apache-2.0).
 - OpenMono by Anomaly, based on Iosevka (SIL Open Font License 1.1; see `assets/fonts/OpenMono-OFL.txt`).
+
+## License
+
+[MIT](LICENSE) for the code. The bundled OpenMono font keeps its own licence, the SIL Open Font License 1.1 (`assets/fonts/OpenMono-OFL.txt`).
