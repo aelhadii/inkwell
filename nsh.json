@@ -1,0 +1,13 @@
+{
+  "name": "Inkwell",
+  "id": "com.example.inkwell",
+  "version": "1.0.0",
+  "build": 1,
+  "theme": "theme.json",
+  "appearance": "system",
+  "ios": {
+    "infoPlist": {
+      "ITSAppUsesNonExemptEncryption": false
+    }
+  }
+}
