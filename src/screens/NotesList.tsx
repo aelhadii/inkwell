@@ -7,7 +7,7 @@ import { NavPage } from "nsh/base";
 import { Haptics } from "nsh/mobile";
 import type { Note, NoteFilter } from "../types";
 import { nav } from "../nav";
-import { notePreview, noteTitle, relativeTime, visibleNotes } from "../model";
+import { isEmptyNote, notePreview, noteTitle, relativeTime, visibleNotes } from "../model";
 import { addNote, notes, ready, removeNote, setColor, togglePin } from "../store";
 import {
   EmptyState,
@@ -90,7 +90,11 @@ export function NotesList() {
   const timer = setInterval(() => now.set(Date.now()), DATE_REFRESH);
   cleanup(() => clearInterval(timer));
 
-  const visible = computed(() => visibleNotes(notes(), filter(), query()));
+  // A note still blank is being written in the editor right now (or is about
+  // to be discarded when it closes): it never shows in the list, so the grid
+  // does not grow under the push and reflow under the pop.
+  const written = computed(() => notes().filter((note) => !isEmptyNote(note)));
+  const visible = computed(() => visibleNotes(written(), filter(), query()));
   const pinned = computed(() => visible().filter((note) => note.pinned));
   const rest = computed(() => visible().filter((note) => !note.pinned));
 
@@ -148,9 +152,9 @@ export function NotesList() {
   const empty = (
     <If when={ready()}>
       <EmptyState
-        title={notes().length === 0 ? "Nothing here yet" : "No matches"}
+        title={written().length === 0 ? "Nothing here yet" : "No matches"}
         message={
-          notes().length === 0 ? "Tap + to write your first note." : "Try another word or filter."
+          written().length === 0 ? "Tap + to write your first note." : "Try another word or filter."
         }
       />
     </If>

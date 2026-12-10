@@ -47,6 +47,9 @@ export function Editor(props: { id: string }) {
   // from code: the page leaves the stack and this cleanup runs. A note with no
   // words is discarded, and anything pending is written now.
   cleanup(() => {
+    // The page is going: discarding an empty note below must not trip the
+    // "note disappeared, pop" watcher into a second pop mid-transition.
+    leaving = true;
     const current = getNote(props.id);
     if (current !== undefined && isEmptyNote(current)) removeNote(props.id);
     void flush();

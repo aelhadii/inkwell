@@ -184,3 +184,19 @@ test("the list header shows the Inkwell wordmark", async () => {
   const app = await open("./App.tsx", { storage: storageWith([]), clock });
   await app.waitFor("label:Inkwell");
 });
+
+test("opening and leaving a blank new note leaves the list as it was", async () => {
+  const app = await open("./App.tsx", {
+    storage: storageWith([note("a", "Groceries", "Milk"), note("b", "Ideas", "Ship it")]),
+    clock,
+  });
+
+  await app.waitFor("text:Groceries");
+  await app.press("id:new-note");
+  await app.waitFor("id:note-title");
+  await app.back();
+
+  await app.waitFor("text:Groceries");
+  expect(app.count("text:New note")).toBe(0);
+  expect(app.texts()).toContain("Ideas");
+});
