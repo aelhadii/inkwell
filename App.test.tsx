@@ -200,3 +200,28 @@ test("opening and leaving a blank new note leaves the list as it was", async () 
   expect(app.count("text:New note")).toBe(0);
   expect(app.texts()).toContain("Ideas");
 });
+
+test("the editor's 'Edited' label updates after an edit", async () => {
+  const app = await open("./App.tsx", { storage: storageWith([note("a", "Groceries", "Milk")]), clock });
+
+  await app.waitFor("text:Groceries");
+  await app.press("text:Groceries");
+  await app.waitFor("id:note-body");
+  await app.waitFor("text:Edited 5m ago");
+
+  await app.type("id:note-body", " and eggs");
+  await app.waitFor("text:Edited Just now");
+});
+
+test("the list card shows the new text and date after an edit", async () => {
+  const app = await open("./App.tsx", { storage: storageWith([note("a", "Groceries", "Milk")]), clock });
+
+  await app.waitFor("text:5m ago");
+  await app.press("text:Groceries");
+  await app.waitFor("id:note-body");
+  await app.type("id:note-body", " and eggs");
+  await app.back();
+
+  await app.waitFor("text:Milk and eggs");
+  await app.waitFor("text:Just now");
+});
