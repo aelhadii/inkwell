@@ -95,11 +95,13 @@ export function NoteCard(props: NoteCardProps) {
           <Text class="line-clamp-1 text-[17px] leading-[22px] font-semibold text-ink">
             {props.title()}
           </Text>
-          <If when={props.preview().length > 0}>
+          {/* Three preview lines are always reserved, so every card in the grid
+              is the same height whatever its note holds. */}
+          <View class="h-[63px] overflow-hidden">
             <Text class="line-clamp-3 text-[15px] leading-[21px] text-ink-muted">
               {props.preview()}
             </Text>
-          </If>
+          </View>
           <View class="flex-row items-center justify-between pt-1">
             <Text class="text-[13px] leading-[18px] font-medium text-ink-muted">
               {props.dateLabel()}

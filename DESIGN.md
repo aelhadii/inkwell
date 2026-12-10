@@ -48,7 +48,7 @@ System font (SF Pro) throughout, iOS ramp: `large-title` 34/41 bold for screen t
 
 ## Components (as built in the app)
 
-- **NoteCard** — `bg-card` (or the note's tint), `rounded-(--radius)`, 1px `border-hairline`, padding 16. Title `headline` 1 line; preview `callout ink-muted` 3 lines; footer `footnote ink-muted` relative date + pin glyph in ember. Long-press opens a context menu: Pin/Unpin, Colour, Delete.
+- **NoteCard** — `bg-card` (or the note's tint), `rounded-(--radius)`, 1px `border-hairline`, padding 16. Title `headline` 1 line; preview `callout ink-muted` in a fixed 3-line box (every card the same height, so the grid stays even); footer `footnote ink-muted` relative date + pin glyph in ember. Long-press opens a context menu: Pin/Unpin, Colour, Delete.
 - **NoteGrid** — two-column masonry-feel grid on phone (`List numColumns={2}`), gap 8; pinned section first under an `overline` label.
 - **SearchField** — `bg-sunken`, `radius-sm`, height 40, magnifier glyph, placeholder "Search notes".
 - **FilterChips** — All / Pinned / colour dots. Selected chip `bg-ember-soft text-ink`.
