@@ -1,0 +1,55 @@
+# Shipping Inkwell to TestFlight
+
+nsh packages and uploads the app itself: no Xcode project and no EAS. iOS packaging still needs **macOS with Xcode installed**. This Mac currently has only the Command Line Tools.
+
+## One-time setup
+
+1. **Install Xcode** from the App Store, then:
+   ```sh
+   sudo xcode-select -s /Applications/Xcode.app
+   xcodebuild -downloadPlatform iOS        # simulator runtime
+   nsh component add ios
+   ```
+2. **Try it in the simulator:** `nsh run . --target ios` (hot reload). For dark mode, run `xcrun simctl ui booted appearance dark`.
+3. **Apple Developer Program** membership ($99/yr).
+4. **Bundle ID:** pick one, e.g. `com.<you>.inkwell`, and register it under Certificates, Identifiers & Profiles. Put the same value in `nsh.json` `"id"`. It can never change once the app is in the store.
+5. **Distribution certificate:** create an *Apple Distribution* certificate and install it in your login keychain. Check it with:
+   ```sh
+   security find-identity -v -p codesigning
+   ```
+6. **Provisioning profile:** create an *App Store* profile for the bundle ID and save it as `AppStore.mobileprovision` (keep it out of git).
+7. **App Store Connect:** create the app record, then put its numeric Apple ID in `nsh.json`:
+   ```json
+   "store": { "ios": { "appId": "1234567890", "betaGroups": ["Internal"] } }
+   ```
+8. **API key:** App Store Connect → Users and Access → Integrations → Team key (App Manager). Save the `.p8` as `~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8`. You can download it only once. Never commit it.
+9. **App icon:** 1024×1024 PNG with no transparency. Save it as `icon.png` and set `"icon": "icon.png"` in `nsh.json`.
+
+## Every release
+
+```sh
+# 1. bump "version" (user-facing) and/or "build" (must increase every upload) in nsh.json
+nsh check && nsh test
+
+# 2. package a signed IPA
+nsh package . --target ios \
+  --sign "Apple Distribution: Your Name (TEAMID)" \
+  --profile AppStore.mobileprovision
+
+# 3. (optional) verify the signature
+unzip -q -o .nsh/out/Inkwell.ipa -d /tmp/inkwell-ipa
+codesign --verify --strict --verbose=2 /tmp/inkwell-ipa/Payload/Inkwell.app
+
+# 4. upload to TestFlight
+export NSH_APP_STORE_ISSUER_ID=<issuer-id>
+export NSH_APP_STORE_KEY_ID=<key-id>
+nsh publish doctor ios                                   # read-only config check
+nsh publish ios .nsh/out/Inkwell.ipa --testflight-only   # upload, wait for processing, add to beta groups
+nsh publish status ios                                   # 0 live · 10 processing · 11 draft · 12 action needed
+```
+
+`ITSAppUsesNonExemptEncryption` is already `false` in `nsh.json`, so TestFlight skips the export-compliance question. Fill in privacy ("Data Not Collected": notes stay on the device) and age rating in App Store Connect once.
+
+## CI (optional)
+
+On a GitHub Actions `macos` runner, pin the nsh version and pass `--build ${{ github.run_number }}` to `nsh package`. Store the certificate (.p12), the profile and the .p8 as encrypted secrets.
