@@ -25,7 +25,16 @@ export function tintClass(color: NoteColor | null): string {
   return color === null ? "bg-card" : TINTS[color];
 }
 
-/** The fill class of a colour swatch: the same tints, `bg-card` for Default. */
+const SWATCHES: Record<NoteColor, string> = {
+  sand: "bg-swatch-sand",
+  sage: "bg-swatch-sage",
+  sky: "bg-swatch-sky",
+  rose: "bg-swatch-rose",
+  lilac: "bg-swatch-lilac",
+};
+
+/** The fill class of a colour dot: a brighter swatch of the tint, so the five
+ * dots stay distinct on paper in both themes; `bg-card` for Default. */
 export function dotClass(color: NoteColor | null): string {
-  return color === null ? "bg-card" : TINTS[color];
+  return color === null ? "bg-card" : SWATCHES[color];
 }

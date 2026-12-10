@@ -33,7 +33,12 @@
       "border": "#E8E1D7",
       "input": "#E8E1D7",
       "ring": "#C2410C",
-      "radius": "0.875rem"
+      "radius": "0.875rem",
+      "swatch-sand": "#E2C58F",
+      "swatch-sage": "#AFCDA2",
+      "swatch-sky": "#9FC1E0",
+      "swatch-rose": "#E3A9B0",
+      "swatch-lilac": "#C2B4E3"
     },
     "dark": {
       "paper": "#121110",
@@ -67,7 +72,12 @@
       "destructive": "#F97066",
       "border": "#2C2926",
       "input": "#2C2926",
-      "ring": "#F28B5B"
+      "ring": "#F28B5B",
+      "swatch-sand": "#C9A46A",
+      "swatch-sage": "#7FA772",
+      "swatch-sky": "#6F9CC6",
+      "swatch-rose": "#C98088",
+      "swatch-lilac": "#9C8CCB"
     }
   }
 }

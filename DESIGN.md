@@ -30,7 +30,8 @@ Short, friendly, lowercase-free sentence case. Empty states invite, never scold:
 | `ember-ink` | #FFFFFF | #1A0E08 | Text on ember |
 | `ember-soft` | #FBE6DA | #3A2418 | Selected chip, search highlight |
 | `danger` | #B42318 | #F97066 | Delete only |
-| `tint-sand/sage/sky/rose/lilac` | pale | deep | User-chosen note colours |
+| `tint-sand/sage/sky/rose/lilac` | pale | deep | User-chosen note colours (card fills) |
+| `swatch-sand/sage/sky/rose/lilac` | mid | mid-bright | The colour dots in filters and the picker; brighter than the tints so the five stay distinct in dark mode |
 
 Contrast is checked: ink-muted is ≥4.6:1 on every surface and tint in both themes; ember on paper is 4.85:1 (light) and 7.7:1 (dark).
 
@@ -52,7 +53,7 @@ System font (SF Pro) throughout, iOS ramp: `large-title` 34/41 bold for screen t
 - **NoteGrid** — two-column masonry-feel grid on phone (`List numColumns={2}`), gap 8; pinned section first under an `overline` label.
 - **SearchField** — `bg-sunken`, `radius-sm`, height 40, magnifier glyph, placeholder "Search notes".
 - **FilterChips** — All / Pinned / colour dots. Selected chip `bg-ember-soft text-ink`.
-- **Header** — centred Wordmark as the title; trailing native `compose` bar button (new note). Editor header: native Done (saves, dismisses keyboard, returns), pin, trash.
+- **Header** — paper-coloured bar, centred Wordmark as the title; trailing native `compose` bar button (new note). Editor header: native Done (saves, dismisses keyboard, returns), pin, trash.
 - **NewNoteButton** — 56×56, `bg-ember`, `radius-lg`, `shadow-float`, bottom-right above the safe area, "+" in ember-ink. Haptic on press.
 - **Editor** — `NavPage` with transparent header; title input `title`, body multiline input `editor`, colour picker row of 6 dots (default + 5 tints) in a bottom toolbar; autosaves 400ms after typing stops; shows "Edited 2m ago".
 - **EmptyState** — centred, `space-8` padding, a large muted glyph, one headline, one callout line.

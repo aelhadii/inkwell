@@ -164,6 +164,7 @@ export function NotesList() {
     <NavPage
       title=""
       headerTitle={<Wordmark size={20} />}
+      headerClass="bg-paper"
       headerRight={
         <View
           class="p-1 active:opacity-60"

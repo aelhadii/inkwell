@@ -9,7 +9,7 @@ test("colour helpers map every note colour to a theme token", () => {
   expect(dotClass(null)).toBe("bg-card");
   for (const color of NOTE_COLORS) {
     expect(tintClass(color)).toBe(`bg-tint-${color}`);
-    expect(dotClass(color)).toBe(`bg-tint-${color}`);
+    expect(dotClass(color)).toBe(`bg-swatch-${color}`);
     expect(COLOR_LABELS[color].length).toBeGreaterThan(0);
   }
 });
